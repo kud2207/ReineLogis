@@ -191,7 +191,7 @@ const HomeScreen = () => {
                 <Text style={[style.modalMenuText, { color: COLORS.red }]}>Logout</Text>
               </Pressable>
             </View>
-          </Pressable>
+          </Pressable> 
         </Pressable>
       </Modal>
     </SafeAreaView>
