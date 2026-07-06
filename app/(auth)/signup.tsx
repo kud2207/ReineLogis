@@ -9,11 +9,14 @@ import {
   Platform,
   ScrollView,
   Image,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import COLORS from '@/src/consts/color';
+import { AuthService } from '@/src/services/auth.service'; // ✅ Import du service
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -23,11 +26,48 @@ export default function SignupScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<'tenant' | 'owner' | null>(null);
+  const [isLoading, setIsLoading] = useState(false); // ✅ État de chargement
 
-  const handleSignup = () => {
-    router.replace('/(tabs)');
-  };
 
+
+const handleSignup = async () => {
+  if (!name.trim() || !email.trim() || !password.trim() || !confirmPassword.trim()) {
+    Alert.alert('Champs manquants', 'Veuillez remplir tous les champs.');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    Alert.alert('Erreur', 'Les mots de passe ne correspondent pas.');
+    return;
+  }
+
+  if (password.length < 6) {
+    Alert.alert('Mot de passe trop faible', 'Minimum 6 caractères.');
+    return;
+  }
+
+  if (!selectedRole) {
+    Alert.alert('Rôle manquant', 'Veuillez choisir votre rôle.');
+    return;
+  }
+
+  setIsLoading(true);
+
+  const result = await AuthService.signup(email, password, name, selectedRole);
+
+  setIsLoading(false);
+
+  if (result.success && result.user) {
+    if (selectedRole === 'tenant') {
+      router.replace('/(tabs)');
+    } else {
+      router.replace('/(owner)');
+    }
+  } else {
+    Alert.alert('Erreur', result.error || 'Erreur lors de la création.');
+  }
+};
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -133,12 +173,64 @@ export default function SignupScreen() {
               />
             </View>
 
+            {/* Sélecteur de rôle */}
+            <View style={styles.roleSection}>
+              <Text style={styles.roleLabel}>I am a:</Text>
+              
+              <View style={styles.roleButtons}>
+                <Pressable
+                  style={[
+                    styles.roleButton,
+                    selectedRole === 'tenant' && styles.roleButtonActive,
+                  ]}
+                  onPress={() => setSelectedRole('tenant')}>
+                  <MaterialIcons
+                    name="person-search"
+                    size={24}
+                    color={selectedRole === 'tenant' ? '#FFF' : COLORS.grey}
+                  />
+                  <Text
+                    style={[
+                      styles.roleButtonText,
+                      selectedRole === 'tenant' && styles.roleButtonTextActive,
+                    ]}>
+                    Tenant
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  style={[
+                    styles.roleButton,
+                    selectedRole === 'owner' && styles.roleButtonActive,
+                  ]}
+                  onPress={() => setSelectedRole('owner')}>
+                  <MaterialIcons
+                    name="business"
+                    size={24}
+                    color={selectedRole === 'owner' ? '#FFF' : COLORS.grey}
+                  />
+                  <Text
+                    style={[
+                      styles.roleButtonText,
+                      selectedRole === 'owner' && styles.roleButtonTextActive,
+                    ]}>
+                    Owner
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
             <Pressable
-              style={styles.signupButton}
-              onPress={handleSignup}>
-              <Text style={styles.signupButtonText}>
-                Create Account
-              </Text>
+              style={[styles.signupButton, isLoading && styles.signupButtonDisabled]}
+              onPress={handleSignup}
+              disabled={isLoading}>
+              {isLoading ? (
+                <ActivityIndicator color="#FFF" size="small" />
+              ) : (
+                <Text style={styles.signupButtonText}>
+                  Create Account
+                </Text>
+              )}
             </Pressable>
 
             <View style={styles.divider}>
@@ -183,7 +275,7 @@ export default function SignupScreen() {
               </Text>
 
               <Pressable
-                onPress={() => router.push('/login')}>
+                onPress={() => router.push('/(auth)/login')}>
                 <Text style={styles.loginLink}>
                   {' '}Login
                 </Text>
@@ -200,7 +292,6 @@ export default function SignupScreen() {
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
     backgroundColor: COLORS.white,
@@ -271,6 +362,51 @@ const styles = StyleSheet.create({
     color: COLORS.dark,
   },
 
+  roleSection: {
+    marginTop: 5,
+  },
+
+  roleLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.dark,
+    marginBottom: 10,
+    marginLeft: 5,
+  },
+
+  roleButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+
+  roleButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.light,
+    borderRadius: 30,
+    height: 58,
+    gap: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+
+  roleButtonActive: {
+    backgroundColor: '#1B4D3E',
+    borderColor: '#1B4D3E',
+  },
+
+  roleButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.grey,
+  },
+
+  roleButtonTextActive: {
+    color: '#FFF',
+  },
+
   signupButton: {
     height: 58,
     borderRadius: 30,
@@ -278,6 +414,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 8,
+  },
+
+  signupButtonDisabled: {
+    backgroundColor: '#999',
   },
 
   signupButtonText: {
@@ -342,5 +482,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 15,
   },
-
 });

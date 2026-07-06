@@ -11,43 +11,17 @@ function SplashScreen() {
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 1000,
-        useNativeDriver: true,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 5,
-        tension: 60,
-        useNativeDriver: true,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 1000, useNativeDriver: true }),
+      Animated.spring(scaleAnim, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }),
     ]).start();
   }, []);
 
   return (
     <View style={styles.splashContainer}>
-      <Animated.View
-        style={{
-          opacity: fadeAnim,
-          transform: [{ scale: scaleAnim }],
-        }}>
-        <Image
-          source={require('@/src/assets/LogoReine.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+      <Animated.View style={{ opacity: fadeAnim, transform: [{ scale: scaleAnim }] }}>
+        <Image source={require('@/src/assets/LogoReine.png')} style={styles.logo} resizeMode="contain" />
       </Animated.View>
-
-      <Animated.Text
-        style={[
-          styles.appName,
-          {
-            opacity: fadeAnim,
-          },
-        ]}>
-        Reine Logis
-      </Animated.Text>
+      <Animated.Text style={[styles.appName, { opacity: fadeAnim }]}>Reine Logis</Animated.Text>
     </View>
   );
 }
@@ -57,75 +31,31 @@ export default function RootLayout() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 3000);
-
+    const timer = setTimeout(() => setLoading(false), 2500);
     return () => clearTimeout(timer);
   }, []);
 
-  if (loading) {
-    return <SplashScreen />;
-  }
+  if (loading) return <SplashScreen />;
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <>
-        <StatusBar style="auto" />
-
-<Stack
-  initialRouteName="(auth)"
-  screenOptions={{
-    headerShown: false,
-  }}>
-  <Stack.Screen name="(auth)" />
-
-  <Stack.Screen name="(tabs)" />
-
-  <Stack.Screen
-    name="details"
-    options={{
-      headerShown: true,
-      title: 'Details',
-    }}
-  />
-
-  <Stack.Screen
-    name="profile"
-    options={{
-      headerShown: true,
-      title: 'Profile',
-    }}
-  />
-
-  <Stack.Screen
-    name="modal"
-    options={{
-      presentation: 'modal',
-      title: 'Modal',
-    }}
-  />
-</Stack>
-      </>
+      <StatusBar style="auto" />
+      {/* ✅ initialRouteName force le démarrage sur (auth) */}
+      <Stack screenOptions={{ headerShown: false }} initialRouteName="(auth)">
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(owner)" /> {/* ✅ Interface proprio enregistrée */}
+        <Stack.Screen name="details" options={{ headerShown: true, title: 'Détails' }} />
+        <Stack.Screen name="profile" options={{ headerShown: true, title: 'Profil' }} />
+        <Stack.Screen name="chat" options={{ headerShown: false }} />
+        <Stack.Screen name="schedule-visit" options={{ headerShown: false }} />
+      </Stack>
     </ThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  splashContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  logo: {
-    width: 170,
-    height: 170,
-  },
-  appName: {
-    marginTop: 20,
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#000',
-  },
+  splashContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' },
+  logo: { width: 170, height: 170 },
+  appName: { marginTop: 20, fontSize: 30, fontWeight: 'bold', color: '#000' },
 });

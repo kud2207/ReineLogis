@@ -9,11 +9,15 @@ import {
   Platform,
   ScrollView,
   Image,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import COLORS from '@/src/consts/color';
+import { AuthService } from '@/src/services/auth.service'; // ✅ Import du service
+
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -21,11 +25,31 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false); // ✅ État de chargement
 
-  const handleLogin = () => {
-    router.replace('/(tabs)');
-  };
 
+const handleLogin = async () => {
+  if (!email.trim() || !password.trim()) {
+    Alert.alert('Champs manquants', 'Veuillez entrer votre email et mot de passe.');
+    return;
+  }
+
+  setIsLoading(true);
+
+  const result = await AuthService.login(email, password);
+
+  setIsLoading(false);
+
+  if (result.success && result.user) {
+    if (result.user.role === 'tenant') {
+      router.replace('/(tabs)');
+    } else {
+      router.replace('/(owner)');
+    }
+  } else {
+    Alert.alert('Échec de connexion', result.error || 'Email ou mot de passe incorrect.');
+  }
+};
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -105,11 +129,16 @@ export default function LoginScreen() {
             </Pressable>
 
             <Pressable
-              style={styles.loginButton}
-              onPress={handleLogin}>
-              <Text style={styles.loginButtonText}>
-                Login
-              </Text>
+              style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+              onPress={handleLogin}
+              disabled={isLoading}>
+              {isLoading ? (
+                <ActivityIndicator color="#FFF" size="small" />
+              ) : (
+                <Text style={styles.loginButtonText}>
+                  Login
+                </Text>
+              )}
             </Pressable>
 
             <View style={styles.divider}>
@@ -150,11 +179,11 @@ export default function LoginScreen() {
 
             <View style={styles.signupContainer}>
               <Text style={styles.signupText}>
-               {" Don't have an account?"}
+                {" Don't have an account?"}
               </Text>
 
               <Pressable
-                onPress={() => router.push('/signup')}>
+                onPress={() => router.push('/(auth)/signup')}>
                 <Text style={styles.signupLink}>
                   {' '}Sign Up
                 </Text>
@@ -171,7 +200,6 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
     backgroundColor: COLORS.white,
@@ -189,25 +217,25 @@ const styles = StyleSheet.create({
     marginBottom: 35,
   },
 
-logo: {
-  width: 100,
-  height: 100,
-  borderRadius: 55,
-  backgroundColor: '#FFFFFF',
-  padding: 12,
+  logo: {
+    width: 100,
+    height: 100,
+    borderRadius: 55,
+    backgroundColor: '#FFFFFF',
+    padding: 12,
 
-  shadowColor: '#000',
-  shadowOffset: {
-    width: 0,
-    height: 6,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 6,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+
+    elevation: 8,
+
+    marginBottom: 10,
   },
-  shadowOpacity: 0.12,
-  shadowRadius: 12,
-
-  elevation: 8,
-
-  marginBottom: 10,
-},
   title: {
     fontSize: 30,
     fontWeight: '700',
@@ -261,6 +289,10 @@ logo: {
       width: 0,
       height: 3,
     },
+  },
+
+  loginButtonDisabled: {
+    backgroundColor: '#999',
   },
 
   loginButtonText: {

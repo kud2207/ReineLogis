@@ -32,7 +32,7 @@ export default function DetailsScreen() {
             }
             style={styles.image}
           />
-          
+
           {/* Back Button */}
           <Pressable
             style={styles.backButton}
@@ -97,10 +97,23 @@ export default function DetailsScreen() {
           <Text style={styles.footerPrice}>{house.price || '$5,430'}</Text>
           <Text style={styles.footerLabel}>Total Price</Text>
         </View>
-        <Pressable style={styles.offerButton}>
-          <Text style={styles.offerButtonText}>Offer</Text>
+        <Pressable
+          style={styles.offerButton}
+          onPress={() => router.push({
+            pathname: '/schedule-visit',
+            params: {
+              title: house.title,
+              location: house.location,
+            }
+          })}
+        >
+          <MaterialIcons name="event" size={20} color={COLORS.white} />
+          <Text style={styles.offerButtonText}>Visiter</Text>
         </Pressable>
-        <Pressable style={styles.sellerButton}>
+        <Pressable
+          style={styles.sellerButton}
+          onPress={() => router.push('/chat')}
+        >
           <MaterialIcons name="chat" size={24} color={COLORS.dark} />
         </Pressable>
       </View>
