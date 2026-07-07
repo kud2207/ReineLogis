@@ -6,6 +6,7 @@ const Colors = {
   blue: '#5f82e6',
   red: 'red',
   tranparent: 'rgba(0,0,0,0)',
+  primary: '#2563EB'
 };
 
 export default Colors;
